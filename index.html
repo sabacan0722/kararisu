@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17132b">
+<title>COLORiS - Rhythm Universe -</title>
+<style>
+:root{--bg:#100d20;--panel:#211b39;--pink:#ff6fb5;--cyan:#61ddff;--yellow:#ffe36e;--mint:#62efc0;--purple:#b69aff;--text:#fff;--muted:#b9b2d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0%,#392354 0,transparent 38%),radial-gradient(circle at 100% 35%,#173b59 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(14px,4vw,42px);border-bottom:1px solid #ffffff1c;background:#100d20b8;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:1000;letter-spacing:.08em;font-size:clamp(18px,3vw,26px);background:linear-gradient(90deg,#ff82c2,#8cdbff,#ffe36e);color:transparent;background-clip:text}.brand small{display:block;font-size:9px;letter-spacing:.25em;color:#c9c1e3}
+.nav{display:flex;gap:8px}.nav button,.secondary{background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:9px 13px}
+main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,40px)}
+.screen{display:none}.screen.active{display:block}.hero{text-align:center;padding:clamp(30px,8vw,88px) 10px 45px}
+.logo{font-size:clamp(42px,10vw,90px);font-weight:1000;letter-spacing:.04em;line-height:1;background:linear-gradient(100deg,#ff79bd 5%,#8edfff 48%,#ffe477 85%);background-clip:text;color:transparent;filter:drop-shadow(0 8px 28px #c56bff40)}
+.subtitle{letter-spacing:.32em;color:#d6cbea;font-size:clamp(10px,2vw,14px);margin-top:14px}.tagline{color:#c8c0dc;margin:24px 0 30px}
+.primary{background:linear-gradient(100deg,#ff62ad,#8e7aff 55%,#48c9ee);padding:14px 28px;border-radius:16px;font-weight:850;box-shadow:0 10px 30px #9b6dff40;transition:.15s}.primary:active{transform:scale(.97)}
+.section-title{font-size:clamp(22px,4vw,32px);margin:4px 0 8px}.muted{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:22px 0}
+.card{background:linear-gradient(145deg,#ffffff13,#ffffff08);border:1px solid #ffffff22;border-radius:20px;padding:18px;box-shadow:0 12px 32px #0002}
+.song{cursor:pointer;position:relative;overflow:hidden;min-height:155px;display:flex;flex-direction:column;justify-content:space-between;transition:.18s}.song:hover{transform:translateY(-3px);border-color:#ff8cc5}.song:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-50px;top:-75px;background:var(--glow);filter:blur(2px);opacity:.32}.song>*{position:relative}
+.song h3{font-size:21px;margin:0 0 5px}.song p{margin:0;color:#d0c8e4;font-size:13px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#ffffff16;font-size:11px;color:#e9e3f7}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.diff-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:20px 0}.diff{padding:15px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff25;text-align:left}.diff strong{display:block;font-size:24px}.diff small{color:#c8c0dc}.diff.selected{border:2px solid var(--pink);background:#ff70b51b}
+.game-wrap{max-width:720px;margin:0 auto}.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hud .card{padding:10px 14px;flex:1;min-width:100px}.hud b{font-size:20px}
+#game{height:min(66vh,650px);min-height:390px;position:relative;overflow:hidden;border:1px solid #ffffff35;border-radius:20px;background:linear-gradient(#17142d,#111b35);touch-action:none;user-select:none}
+#game:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--lanes) - 1px),#ffffff1b calc(100% / var(--lanes) - 1px) calc(100% / var(--lanes)));pointer-events:none}
+.lane-line{position:absolute;bottom:12%;height:2px;background:#ffffff24;width:100%}
+.hitline{position:absolute;bottom:12%;height:5px;left:0;right:0;background:linear-gradient(90deg,#ff6fb5,#6bdfff,#ffe36e);box-shadow:0 0 18px #72dfff}
+.note{position:absolute;height:17px;border-radius:9px;box-shadow:0 0 15px currentColor;transform:translateX(-50%);z-index:2}
+.note.tap{width:72%;background:currentColor}.note.long{height:34px;width:70%;border:3px solid currentColor;background:linear-gradient(90deg,currentColor,transparent);border-radius:13px}
+.note.slide{width:75%;height:22px;background:linear-gradient(90deg,currentColor,#fff);clip-path:polygon(0 35%,82% 35%,70% 0,100% 50%,70% 100%,82% 65%,0 65%)}
+.note.flick{width:65%;height:24px;background:linear-gradient(90deg,#ff6c9d,#ffd36c);border:2px solid #fff}
+.note.special{width:80%;height:20px;border:2px dashed #ffe36e;background:#ffe36e66}
+.lane-key{position:absolute;bottom:2%;height:8%;display:flex;align-items:center;justify-content:center;color:#ffffff9a;font-size:11px}
+#judge{position:absolute;top:35%;left:0;right:0;text-align:center;font-weight:1000;font-size:clamp(24px,6vw,42px);text-shadow:0 3px 18px currentColor;pointer-events:none}
+#combo{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:28px;font-weight:900;pointer-events:none}
+.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.controls button{min-width:55px;padding:13px 16px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff30;touch-action:manipulation}
+.result{text-align:center;padding:34px 10px}.score-big{font-size:clamp(42px,10vw,76px);font-weight:1000;background:linear-gradient(90deg,#ff82c2,#8edfff,#ffe477);background-clip:text;color:transparent}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.setting{display:flex;flex-direction:column;gap:8px}.setting input,.setting select{background:#17132b;color:white;border:1px solid #ffffff35;border-radius:10px;padding:10px}
+.footer{text-align:center;color:#9289ac;font-size:11px;padding:28px}
+@media(max-width:600px){.nav button{padding:8px;font-size:12px}.top{padding:10px}.hero{padding-top:50px}#game{min-height:380px}.hud .card{min-width:80px}.hud b{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">COLORiS <small>RHYTHM UNIVERSE</small></div><nav class="nav"><button onclick="show('home')">HOME</button><button onclick="show('songs')">MUSIC</button><button onclick="show('settings')">SETTINGS</button></nav></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="logo">COLORiS</div><div class="subtitle">RHYTHM UNIVERSE</div><p class="tagline">LET THE MUSIC COLOR YOUR WORLD.</p><button class="primary" onclick="show('songs')">PLAY GAME　▶</button></div>
+ <div class="cards"><div class="card"><span class="pill">RHYTHM ACTION</span><h3>5 TYPES OF NOTES</h3><p class="muted">TAP / LONG / SLIDE / SPECIAL / CRITICAL FLICK</p></div><div class="card"><span class="pill">YOUR RECORD</span><h3 id="bestHome">BEST SCORE　0</h3><p class="muted">自己ベストはこのブラウザに保存されるよ。</p></div><div class="card"><span class="pill">PLAY STYLE</span><h3>PC & MOBILE</h3><p class="muted">キーボードとタッチ操作に対応。</p></div></div>
+</section>
+<section id="songs" class="screen">
+ <div class="row between"><div><h1 class="section-title">MUSIC SELECT</h1><p class="muted">楽曲を選んで難易度を決めよう。</p></div><button class="secondary" onclick="show('home')">戻る</button></div>
+ <div class="cards" id="songCards"></div>
+</section>
+<section id="difficulty" class="screen">
+ <div class="row between"><div><h1 class="section-title" id="chosenTitle">DIFFICULTY</h1><p class="muted">難易度によってレーン数と譜面が変化するよ。</p></div><button class="secondary" onclick="show('songs')">楽曲選択へ</button></div>
+ <div class="diff-list" id="diffs"></div>
+ <button class="primary" onclick="startGame()">PLAY ▶</button>
+</section>
+<section id="play" class="screen">
+ <div class="game-wrap">
+  <div class="hud"><div class="card"><small class="muted">SCORE</small><br><b id="score">0</b></div><div class="card"><small class="muted">COMBO</small><br><b id="comboHud">0</b></div><div class="card"><small class="muted">LIFE</small><br><b id="life">100</b></div></div>
+  <div id="game"><div id="judge"></div><div id="combo"></div><div class="hitline"></div></div>
+  <div class="controls" id="touchKeys"></div>
+  <div class="row between" style="margin-top:10px"><span class="muted" id="playInfo">TAP / HOLD / SLIDE / FLICK</span><button class="secondary" onclick="pauseGame()">PAUSE</button></div>
+ </div>
+</section>
+<section id="result" class="screen">
+ <div class="result"><span class="pill">RESULT</span><h1 id="resultRank" class="logo">S</h1><div class="score-big" id="resultScore">0000000</div><p id="resultSong" class="muted"></p><div class="cards"><div class="card">MARVELOUS<br><b id="rMarvel">0</b></div><div class="card">PERFECT<br><b id="rPerfect">0</b></div><div class="card">GREAT<br><b id="rGreat">0</b></div><div class="card">GOOD<br><b id="rGood">0</b></div><div class="card">MISS<br><b id="rMiss">0</b></div></div><h2 id="resultCombo">0 COMBO</h2><p id="resultMedal" class="pill"></p><button class="primary" onclick="show('songs')">MUSIC SELECT</button> <button class="secondary" onclick="show('home')">HOME</button></div>
+</section>
+<section id="settings" class="screen">
+ <div class="row between"><div><h1 class="section-title">SETTINGS</h1><p class="muted">遊びやすい操作に調整しよう。</p></div><button class="secondary" onclick="show('home')">戻る</button></div>
+ <div class="settings-grid">
+  <div class="card setting"><b>キー配置プリセット</b><select id="preset" onchange="applyPreset()"><option value="asdf">A S D F J K L ;</option><option value="dfjk">D F J K</option><option value="1234">1 2 3 4 5 6 7 8</option></select><small class="muted">レーン数に応じて先頭から使用。</small></div>
+  <div class="card setting"><b>判定オフセット (ms)</b><input id="offset" type="number" min="-150" max="150" value="0" onchange="saveSettings()"><small class="muted">入力判定の微調整。</small></div>
+  <div class="card setting"><b>演出</b><select id="fx" onchange="saveSettings()"><option value="high">派手</option><option value="low">控えめ</option></select></div>
+  <div class="card setting"><b>音量</b><input id="volume" type="range" min="0" max="100" value="65" onchange="saveSettings()"><small class="muted">デモ楽曲の音量。</small></div>
+ </div>
+ <div class="card" style="margin-top:14px"><b>音源を追加する</b><p class="muted">音源ファイルを選択すると、ブラウザ内で試聴できるよ。譜面との同期設定は今後の拡張項目。</p><input type="file" id="audioFile" accept="audio/*"><audio id="previewAudio" controls style="width:100%;margin-top:10px"></audio></div>
+</section>
+</main>
+<div class="footer">COLORiS - Rhythm Universe -　／　Prototype 1.0</div>
+<script>
+const $=id=>document.getElementById(id);
+const songs=[
+ {id:0,title:"Candy Pop!",artist:"COLORiS ORIGINAL",bpm:128,glow:"#ff65b4",unlocked:true},
+ {id:1,title:"Prism Drive",artist:"COLORiS ORIGINAL",bpm:156,glow:"#5bdcff",unlocked:true},
+ {id:2,title:"Starlight Parade",artist:"COLORiS ORIGINAL",bpm:180,glow:"#b58cff",unlocked:false}
+];
+const levels=[{name:"EASY",max:7,color:"#62efc0"},{name:"NORMAL",max:14,color:"#61ddff"},{name:"HARD",max:22,color:"#ffe36e"},{name:"EXPERT",max:30,color:"#ff9c69"},{name:"MASTER",max:38,color:"#ff6fb5"}];
+let song=songs[0],level=5,notes=[],active=[],running=false,paused=false,startAt=0,raf=0,score=0,combo=0,maxCombo=0,life=100,counts={MARVELOUS:0,PERFECT:0,GREAT:0,GOOD:0,MISS:0},keys=["a","s","d","f","j","k","l",";"],audioCtx=null,master=null,hitSounds=true;
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');if(id==='songs')renderSongs();if(id==='home')updateBest()}
+function updateBest(){let b=Number(localStorage.getItem('colorisBest')||0);$('bestHome').textContent='BEST SCORE　'+b.toLocaleString()}
+function renderSongs(){$('songCards').innerHTML='';songs.forEach(s=>{let d=document.createElement('div');d.className='card song';d.style.setProperty('--glow',s.glow);d.innerHTML=`<div><span class="pill">${s.unlocked?'UNLOCKED':'LOCKED'}</span><h3>${s.title}</h3><p>${s.artist} ・ BPM ${s.bpm}</p></div><div class="row between"><span class="muted">${s.unlocked?'SELECT SONG':'条件解放予定'}</span><b>➜</b></div>`;if(s.unlocked)d.onclick=()=>chooseSong(s);$('songCards').appendChild(d)})}
+function chooseSong(s){song=s;level=5;$('chosenTitle').textContent=s.title;$('diffs').innerHTML='';levels.forEach((d,i)=>{let el=document.createElement('button');el.className='diff'+(i===0?' selected':'');el.innerHTML=`<strong style="color:${d.color}">${d.name}</strong><small>LEVEL ${[3,9,17,27,38][i]} / ${d.max} MAX</small>`;el.onclick=()=>{document.querySelectorAll('.diff').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');level=[3,9,17,27,38][i]};$('diffs').appendChild(el)});show('difficulty')}
+function laneCount(l){return l<=5?4:l<=10?5:l<=15?6:l<=20?7:l<=26?8:9}
+function generateChart(){let n=laneCount(level),out=[],bpm=song.bpm,beat=60000/bpm,amount=40+level*5;for(let i=0;i<amount;i++){let t=1400+i*beat*(level>25?.48:level>15?.68:.9)+(Math.random()*80);let lane=Math.floor(Math.random()*n),r=Math.random(),type=r<.57?'tap':r<.70?'long':r<.82?'slide':r<.92?'flick':'special';out.push({t,lane,type,done:false,duration:type==='long'?beat*1.7:0,dir:Math.random()<.5?-1:1})}out.sort((a,b)=>a.t-b.t);return out}
+function setupAudio(){if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=Number($('volume').value)/100;master.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume()}
+function tone(freq,dur=.12,wave='sine',vol=.12){if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(audioCtx.currentTime+dur)}
+function startGame(){setupAudio();notes=generateChart();active=[];score=combo=maxCombo=0;life=100;counts={MARVELOUS:0,PERFECT:0,GREAT:0,GOOD:0,MISS:0};running=true;paused=false;let n=laneCount(level);$('game').style.setProperty('--lanes',n);$('game').innerHTML='<div id="judge"></div><div id="combo"></div><div class="hitline"></div>';$('touchKeys').innerHTML='';keys.slice(0,n).forEach((k,i)=>{let b=document.createElement('button');b.textContent=k.toUpperCase();b.onclick=()=>hit(i);$('touchKeys').appendChild(b)});$('playInfo').textContent=`${song.title} ・ LV ${level} ・ ${n} LANES`;$('score').textContent='0';$('comboHud').textContent='0';$('life').textContent='100';startAt=performance.now();show('play');cancelAnimationFrame(raf);loop()}
+function pauseGame(){if(!running)return;paused=!paused;if(paused){cancelAnimationFrame(raf);$('judge').textContent='PAUSE';$('judge').style.color='white'}else{startAt=performance.now()-elapsed;loop()}}
+let elapsed=0,lastFrame=0;
+function loop(now=performance.now()){if(!running||paused)return;if(!lastFrame)lastFrame=now;elapsed=now-startAt;let game=$('game'),n=laneCount(level),height=game.clientHeight,hitY=height*.88,speed=level>25?.48:level>15?.4:.34;
+while(notes.length&&notes[0].t<elapsed+2200){let x=notes.shift();let el=document.createElement('div');el.className='note '+x.type;let colors={tap:'#61ddff',long:'#62efc0',slide:'#b69aff',flick:'#ff6fb5',special:'#ffe36e'};el.style.color=colors[x.type];el.style.left=((x.lane+.5)/n*100)+'%';game.appendChild(el);x.el=el;active.push(x)}
+active.forEach(x=>{let y=hitY-(x.t-elapsed)*speed;x.el.style.top=(y-10)+'px';if(x.type==='long')x.el.style.height='34px';if(!x.done&&elapsed>x.t+190){judge('MISS');x.done=true;x.el.remove()}});active=active.filter(x=>!x.done);
+if(notes.length===0&&active.length===0&&elapsed>5000){finish();return}
+raf=requestAnimationFrame(loop)}
+function hit(lane,gesture='tap'){if(!running||paused)return;let candidates=active.filter(x=>!x.done&&x.lane===lane).sort((a,b)=>Math.abs(a.t-elapsed)-Math.abs(b.t-elapsed));let x=candidates[0];if(!x)return;let diff=Math.abs(x.t-elapsed-Number($('offset').value||0));if(diff>190)return;if(x.type==='flick'&&gesture!=='flick'){showJudge('FLICK!', '#ff83b6');return}if(x.type==='slide'&&gesture==='tap'){}let name=diff<42?'MARVELOUS':diff<82?'PERFECT':diff<125?'GREAT':'GOOD';judge(name);x.done=true;x.el.remove()}
+function judge(name){counts[name]++;let points={MARVELOUS:1000,PERFECT:950,GREAT:800,GOOD:500,MISS:0}[name];if(name==='MISS'){combo=0;life=Math.max(0,life-12)}else{combo++;maxCombo=Math.max(maxCombo,combo);life=Math.min(100,life+(name==='MARVELOUS'?1.5:.5))}score+=points;$('score').textContent=score.toLocaleString();$('comboHud').textContent=combo;$('life').textContent=Math.round(life);showJudge(name,name==='MISS'?'#ff647c':name==='MARVELOUS'?'#ffe36e':'#8feaff');$('combo').textContent=combo>=3?combo+' COMBO':'';if(name==='MARVELOUS')tone(880,.08,'sine',.07);else if(name!=='MISS')tone(620,.07,'triangle',.05)}
+function showJudge(t,c){$('judge').textContent=t;$('judge').style.color=c}
+function finish(){running=false;cancelAnimationFrame(raf);let total=Object.values(counts).reduce((a,b)=>a+b,0),raw=score,final=Math.min(1000000,Math.round(raw/Math.max(1,total*1000)*1000000));let rank=final>=995000?'SSS':final>=980000?'SS':final>=950000?'S':final>=900000?'A':final>=800000?'B':final>=650000?'C':'D';let best=Number(localStorage.getItem('colorisBest')||0);if(final>best)localStorage.setItem('colorisBest',final);$('resultRank').textContent=rank;$('resultScore').textContent=final.toLocaleString();$('resultSong').textContent=`${song.title} / LEVEL ${level}`;['Marvel','Perfect','Great','Good','Miss'].forEach((k,i)=>$( 'r'+k).textContent=counts[['MARVELOUS','PERFECT','GREAT','GOOD','MISS'][i]]);$('resultCombo').textContent=maxCombo+' MAX COMBO';$('resultMedal').textContent=counts.MISS===0?(counts.GOOD+counts.GREAT+counts.PERFECT===0?'ALL PERFECT':'FULL COMBO'):'PLAY COMPLETE';show('result');}
+document.addEventListener('keydown',e=>{if(e.repeat)return;let n=laneCount(level),i=keys.indexOf(e.key.toLowerCase());if(i>=0&&i<n){e.preventDefault();hit(i,e.key===' '||e.key==='ArrowUp'?'flick':'tap')}if(e.key==='Escape'&&$('play').classList.contains('active'))pauseGame()});
+$('game').addEventListener('pointerdown',e=>{if(!running)return;let rect=$('game').getBoundingClientRect(),lane=Math.floor((e.clientX-rect.left)/rect.width*laneCount(level));let isFlick=Math.abs(e.movementX)>8||Math.abs(e.movementY)>8;hit(lane,isFlick?'flick':'tap')});
+function applyPreset(){let p=$('preset').value;keys=p==='dfjk'?'dfjkgh':p==='1234'?'12345678':'asdfjkl;';saveSettings()}
+function saveSettings(){localStorage.setItem('colorisSettings',JSON.stringify({offset:$('offset').value,fx:$('fx').value,volume:$('volume').value,preset:$('preset').value}));if(master)master.gain.value=Number($('volume').value)/100}
+try{let s=JSON.parse(localStorage.getItem('colorisSettings')||'{}');if(s.offset!==undefined)$('offset').value=s.offset;if(s.fx)$('fx').value=s.fx;if(s.volume)$('volume').value=s.volume;if(s.preset)$('preset').value=s.preset;applyPreset()}catch(e){}
+$('audioFile').addEventListener('change',e=>{let f=e.target.files[0];if(f){$('previewAudio').src=URL.createObjectURL(f);$('previewAudio').load()}})
+updateBest();renderSongs();
+</script>
+</body></html>
