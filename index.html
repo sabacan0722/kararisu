@@ -22,8 +22,8 @@ main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,40px)}
 .song{cursor:pointer;position:relative;overflow:hidden;min-height:155px;display:flex;flex-direction:column;justify-content:space-between;transition:.18s}.song:hover{transform:translateY(-3px);border-color:#ff8cc5}.song:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-50px;top:-75px;background:var(--glow);filter:blur(2px);opacity:.32}.song>*{position:relative}
 .song h3{font-size:21px;margin:0 0 5px}.song p{margin:0;color:#d0c8e4;font-size:13px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#ffffff16;font-size:11px;color:#e9e3f7}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
-.diff-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:20px 0}.diff{padding:15px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff25;text-align:left}.diff strong{display:block;font-size:24px}.diff small{color:#c8c0dc}
-.diff.selected{border:2px solid var(--pink);background:#ff70b51b}
+.diff-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:20px 0}.diff-choice{min-height:82px}.diff-choice strong{font-size:22px}.diff-choice small{display:block;margin-top:5px}.diff{padding:15px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff25;text-align:left}.diff strong{display:block;font-size:24px}.diff small{color:#c8c0dc}
+.diff.selected,.diff-choice.selected{border:2px solid var(--diff-color,var(--pink));background:#ff70b51b}
 .diff-group{min-width:0;padding:10px;border-radius:18px;border:1px solid #ffffff20;background:#ffffff08}
 .diff-group.selected{border-color:var(--diff-color);box-shadow:0 0 22px color-mix(in srgb,var(--diff-color) 35%,transparent)}
 .diff-group .diff{width:100%;margin-bottom:9px}
@@ -59,7 +59,12 @@ main{max-width:1120px;margin:auto;padding:clamp(16px,4vw,40px)}
 .lane-key{position:absolute;bottom:2%;height:8%;display:flex;align-items:center;justify-content:center;color:#ffffff9a;font-size:11px}
 #judge{position:absolute;top:35%;left:0;right:0;text-align:center;font-weight:1000;font-size:clamp(24px,6vw,42px);text-shadow:0 3px 18px currentColor;pointer-events:none}
 #combo{position:absolute;top:45%;left:0;right:0;text-align:center;font-size:28px;font-weight:900;pointer-events:none}
-.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.controls button{min-width:55px;padding:13px 16px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff30;touch-action:manipulation}
+.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.controls button{min-width:55px;padding:13px 16px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff30;touch-action:manipulation;flex:1 1 0}
+/* High-lane charts use compact touch keys so every lane stays on one row, especially on phones. */
+#touchKeys[data-lanes="6"],#touchKeys[data-lanes="7"],#touchKeys[data-lanes="8"]{display:flex;flex-wrap:nowrap;gap:5px;width:100%}
+#touchKeys[data-lanes="6"] button,#touchKeys[data-lanes="7"] button,#touchKeys[data-lanes="8"] button{min-width:0;max-width:none;flex:1 1 0;padding:10px 0;font-size:clamp(10px,2.8vw,13px);border-radius:9px}
+#touchKeys[data-lanes="8"]{gap:3px}
+#touchKeys[data-lanes="8"] button{padding:9px 0;font-size:clamp(9px,2.5vw,12px);border-radius:7px}
 .result{text-align:center;padding:34px 10px}.score-big{font-size:clamp(42px,10vw,76px);font-weight:1000;background:linear-gradient(90deg,#ff82c2,#8edfff,#ffe477);background-clip:text;color:transparent}
 .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.setting{display:flex;flex-direction:column;gap:8px}.setting input,.setting select{background:#17132b;color:white;border:1px solid #ffffff35;border-radius:10px;padding:10px}
 .footer{text-align:center;color:#9289ac;font-size:11px;padding:28px}
@@ -104,9 +109,9 @@ main{padding-bottom:46px}
  <div class="cards"><div class="card"><span class="pill">RHYTHM ACTION</span><h3>5 TYPES OF NOTES</h3><p class="muted">TAP / LONG / SLIDE / SPECIAL / CRITICAL FLICK</p></div><div class="card"><span class="pill">YOUR RECORD</span><h3 id="bestHome">BEST SCORE　0</h3><p class="muted">自己ベストはこのブラウザに保存されるよ。</p></div><div class="card"><span class="pill">PLAY STYLE</span><h3>PC & MOBILE</h3><p class="muted">キーボードとタッチ操作に対応。</p></div></div>
 </section>
 <section id="songs" class="screen">
- <div class="row between"><div><h1 class="section-title">MUSIC SELECT</h1><p class="muted">楽曲を選んで難易度を決めよう。</p></div><button class="secondary" onclick="show('home')">戻る</button></div>
- <div class="song-list-head"><strong>SONG SELECT</strong><span class="pill">3 TRACKS</span></div>
- <p class="muted">ジャケットをタップして曲を選択。選択後に難易度を決められます。</p>
+ <div class="row between"><div><h1 class="section-title">MUSIC SELECT</h1><p class="muted">曲ごとに用意された譜面から選ぼう。</p></div><button class="secondary" onclick="show('home')">戻る</button></div>
+ <div class="song-list-head"><strong>SONG SELECT</strong><span class="pill" id="trackCount">12 TRACKS</span></div>
+ <p class="muted">ジャケットをタップして曲を選択。音源登録済みの曲は、登録した音源でプレイできます。</p>
  <div class="cards" id="songCards"></div>
 </section>
 <section id="difficulty" class="screen">
@@ -132,9 +137,9 @@ main{padding-bottom:46px}
   <div class="card setting"><b>キー配置（カスタム）</b><input id="customKeys" type="text" maxlength="24" placeholder="例：A S D F J K L ;" onchange="applyCustomKeys()"><small class="muted">4〜8個のキーをスペース区切りで入力。プリセットと併用できるよ。</small></div>
   <div class="card setting"><b>判定オフセット (ms)</b><input id="offset" type="number" min="-150" max="150" value="0" onchange="saveSettings()"><small class="muted">入力判定の微調整。</small></div>
   <div class="card setting"><b>演出</b><select id="fx" onchange="saveSettings()"><option value="high">派手</option><option value="low">控えめ</option></select></div>
-  <div class="card setting"><b>音量</b><input id="volume" type="range" min="0" max="100" value="65" onchange="saveSettings()"><small class="muted">デモ楽曲の音量。</small></div>
+  <div class="card setting"><b>音量</b><input id="volume" type="range" min="0" max="100" value="65" onchange="saveSettings()"><small class="muted">楽曲・デモ音源の音量。</small></div>
  </div>
- <div class="card" style="margin-top:14px"><b>音源を追加する</b><p class="muted">音源ファイルを選択すると、ブラウザ内で試聴できるよ。譜面との同期設定は今後の拡張項目。</p><input type="file" id="audioFile" accept="audio/*"><audio id="previewAudio" controls style="width:100%;margin-top:10px"></audio></div>
+ <div class="card" style="margin-top:14px"><b>追加楽曲の音源を登録</b><p class="muted">追加したい曲の音源ファイルをまとめて選択してください。ファイル名から曲を判別して、このブラウザ内に保存します。音源ファイル自体はZIPには含まれません。</p><input type="file" id="audioFile" accept="audio/*,.m4a,.mp3,.wav,.ogg" multiple><p id="audioImportStatus" class="muted" aria-live="polite">音源未登録</p><audio id="previewAudio" controls style="width:100%;margin-top:10px"></audio></div>
 </section>
 </main>
 <nav class="bottom-nav" aria-label="メインメニュー">
@@ -142,13 +147,22 @@ main{padding-bottom:46px}
  <button type="button" data-screen="songs" onclick="show('songs')"><span class="nav-icon">♫</span><span>MUSIC</span></button>
  <button type="button" data-screen="settings" onclick="show('settings')"><span class="nav-icon">⚙</span><span>SETTINGS</span></button>
 </nav>
-<div class="footer">COLORiS - Rhythm Universe -　／　Prototype 1.6</div>
+<div class="footer">COLORiS - Rhythm Universe -　／　Prototype 2.1</div>
 <script>
 const $=id=>document.getElementById(id);
 const songs=[
  {id:0,title:"Candy Pop!",artist:"COLORiS ORIGINAL",bpm:128,glow:"#ff65b4",unlocked:true},
  {id:1,title:"Prism Drive",artist:"COLORiS ORIGINAL",bpm:156,glow:"#5bdcff",unlocked:true},
- {id:2,title:"Starlight Parade",artist:"COLORiS ORIGINAL",bpm:180,glow:"#b58cff",unlocked:true}
+ {id:2,title:"Starlight Parade",artist:"COLORiS ORIGINAL",bpm:180,glow:"#b58cff",unlocked:true},
+ {id:3,title:"Neon Velocity",artist:"COLORiS ORIGINAL",bpm:168,glow:"#65f0d0",unlocked:true},
+ {id:4,title:"Crystal Rain",artist:"COLORiS ORIGINAL",bpm:142,glow:"#7faaff",unlocked:true},
+ {id:5,title:"Eclipse Breaker",artist:"COLORiS ORIGINAL",bpm:196,glow:"#ff936b",unlocked:true},
+ {id:6,title:"テレパシ",artist:"DECO*27 feat. 初音ミク",bpm:99,glow:"#ff77b7",unlocked:true},
+ {id:7,title:"ロストワンの号哭",artist:"Neru feat. 鏡音リン",bpm:108,glow:"#ff9b63",unlocked:true},
+ {id:8,title:"だれかの心臓になれたなら",artist:"ユリイ・カノン feat. GUMI",bpm:144,glow:"#8b9dff",unlocked:true},
+ {id:9,title:"キャンディークッキーチョコレート",artist:"初音ミク・重音テトSV",bpm:117,glow:"#ffb6d9",unlocked:true},
+ {id:10,title:"シャルル",artist:"flower",bpm:144,glow:"#8dd7d2",unlocked:true},
+ {id:11,title:"天ノ弱",artist:"164 feat. GUMI",bpm:99,glow:"#d0a1ff",unlocked:true}
 ];
 const levels=[
  {name:"EASY",color:"#62efc0",min:1,max:8},
@@ -158,6 +172,60 @@ const levels=[
  {name:"MASTER",color:"#ff6fb5",min:28,max:34},
  {name:"INSANE",color:"#d78bff",min:35,max:38}
 ];
+// Each song owns fixed chart levels. Difficulty names are independent from
+// the numeric level, so (for example) Candy Pop! can be EASY 7 / HARD 13.
+const songCharts={
+ 0:[["EASY",7],["NORMAL",10],["HARD",13],["EXPERT",19],["MASTER",29],["INSANE",36]],
+ 1:[["EASY",6],["NORMAL",11],["HARD",16],["EXPERT",22],["MASTER",31],["INSANE",37]],
+ 2:[["EASY",8],["NORMAL",12],["HARD",17],["EXPERT",24],["MASTER",32],["INSANE",38]],
+ 3:[["EASY",5],["NORMAL",10],["HARD",15],["EXPERT",21],["MASTER",30],["INSANE",36]],
+ 4:[["EASY",6],["NORMAL",9],["HARD",14],["EXPERT",20],["MASTER",28],["INSANE",35]],
+ 5:[["EASY",8],["NORMAL",13],["HARD",18],["EXPERT",25],["MASTER",33],["INSANE",38]],
+ 6:[["EASY",5],["NORMAL",9],["HARD",14],["EXPERT",20],["MASTER",28],["INSANE",35]],
+ 7:[["EASY",7],["NORMAL",12],["HARD",17],["EXPERT",23],["MASTER",31],["INSANE",37]],
+ 8:[["EASY",6],["NORMAL",11],["HARD",16],["EXPERT",22],["MASTER",30],["INSANE",36]],
+ 9:[["EASY",5],["NORMAL",10],["HARD",15],["EXPERT",21],["MASTER",29],["INSANE",35]],
+ 10:[["EASY",7],["NORMAL",12],["HARD",17],["EXPERT",23],["MASTER",32],["INSANE",37]],
+ 11:[["EASY",6],["NORMAL",10],["HARD",15],["EXPERT",21],["MASTER",30],["INSANE",36]]
+};
+const audioReady=new Set();
+let audioDbPromise=null,activeSongUrl=null;
+function openAudioDB(){
+ if(audioDbPromise)return audioDbPromise;
+ audioDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('COLORiS_AudioLibrary',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks');};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });return audioDbPromise;
+}
+async function saveTrackAudio(id,file){
+ const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put(file,String(id));tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});
+}
+async function getTrackAudio(id){
+ try{const db=await openAudioDB();return await new Promise((resolve,reject)=>{const req=db.transaction('tracks','readonly').objectStore('tracks').get(String(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}catch(e){return null;}
+}
+async function refreshAudioReady(){
+ for(const s of songs){const f=await getTrackAudio(s.id);if(f)audioReady.add(s.id);}
+ if($('audioImportStatus'))$('audioImportStatus').textContent=`音源登録済み：${audioReady.size} / ${songs.length} 曲`;
+ if($('songs').classList.contains('active'))renderSongs();
+}
+function identifySong(file){
+ const n=file.name.toLowerCase();
+ if(n.includes('テレパシ')||n.includes('telepathy'))return 6;
+ if(n.includes('ロストワン')||n.includes('lost one'))return 7;
+ if(n.includes('だれかの心臓')||n.includes('心臓になれた'))return 8;
+ if(n.includes('キャンディークッキー')||n.includes('cookie chocolate'))return 9;
+ if(n.includes('シャルル')||n.includes('charles'))return 10;
+ if(n.includes('天ノ弱')||n.includes('天の弱')||n.includes('amanoyow'))return 11;
+ return null;
+}
+async function loadSelectedSongAudio(){
+ const file=await getTrackAudio(song.id);
+ const audio=$('previewAudio');
+ if(activeSongUrl){URL.revokeObjectURL(activeSongUrl);activeSongUrl=null;}
+ if(file){activeSongUrl=URL.createObjectURL(file);audio.src=activeSongUrl;audio.load();return true;}
+ audio.pause();audio.removeAttribute('src');audio.load();return false;
+}
 let song=songs[0],level=3,notes=[],active=[],running=false,paused=false,startAt=0,raf=0;
 let score=0,combo=0,maxCombo=0,life=100,counts={},keys=["a","s","d","f","j","k","l",";"];
 let audioCtx=null,master=null,elapsed=0,lastFrame=0,keysDown=new Set(),pointerLane=null,slideStartLane=null,pointerOriginLane=null,pointerStartX=0,pointerStartY=0;
@@ -178,6 +246,7 @@ function updateBest(){
 }
 function renderSongs(){
  $('songCards').innerHTML='';
+ const count=$('trackCount');if(count)count.textContent=`${songs.length} TRACKS`;
  songs.forEach(s=>{
   let d=document.createElement('button');d.type='button';d.className='card song';d.style.setProperty('--glow',s.glow);
   d.setAttribute('aria-label',s.unlocked?`${s.title} を選択`:`${s.title} ロック中`);
@@ -189,61 +258,45 @@ function renderSongs(){
    if(!s.unlocked)return;
    if(e.button!==undefined&&e.button!==0)return;
    chooseSong(s);
-  });
-  // Keep keyboard / assistive-technology activation working (detail === 0).
+  },{passive:true});
+  // Fallback for browsers that deliver click without pointer events, plus keyboard activation.
   d.addEventListener('click',e=>{
-   if(s.unlocked&&e.detail===0)chooseSong(s);
+   if(s.unlocked && $('songs').classList.contains('active')) chooseSong(s);
   });
   if(!s.unlocked)d.style.opacity='.55';
   $('songCards').appendChild(d);
+  if(audioReady.has(s.id)){const pill=d.querySelector('.pill');if(pill)pill.textContent='AUDIO READY';}
  });
 }
-function difficultyForLevel(lv){
- return levels.find(d=>lv>=d.min&&lv<=d.max)||levels[0];
-}
-function setLevel(lv){
+let selectedChart={name:"EASY",color:"#62efc0",level:7};
+function setLevel(lv, chart){
  level=Math.max(1,Math.min(38,Number(lv)||1));
- const d=difficultyForLevel(level);
- $('currentDiffName').textContent=d.name;
- $('currentDiffName').style.color=d.color;
- $('currentDiffLevel').textContent='LEVEL '+level;
- $('levelReadout').textContent=level;
- const slider=$('levelSlider');
- if(slider)slider.value=level;
- document.querySelectorAll('.diff-group').forEach(g=>g.classList.toggle('selected',g.dataset.name===d.name));
- document.querySelectorAll('.level-choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.level)===level));
+ if(chart)selectedChart=chart;
+ const nameEl=$('currentDiffName');
+ if(nameEl){nameEl.textContent=selectedChart.name;nameEl.style.color=selectedChart.color;}
+ const currentLevelEl=$('currentDiffLevel');
+ if(currentLevelEl)currentLevelEl.textContent='LEVEL '+level;
+ const readoutEl=$('levelReadout');
+ if(readoutEl)readoutEl.textContent=level;
+ document.querySelectorAll('.diff-choice').forEach(b=>b.classList.toggle('selected',Number(b.dataset.level)===level));
 }
 function chooseSong(s){
  song=s;
+ loadSelectedSongAudio().then(()=>{if($('audioImportStatus'))$('audioImportStatus').textContent=audioReady.has(s.id)?`${s.title}：音源登録済み`:`${s.title}：音源未登録（オリジナルデモ音源で再生）`;});
  $('chosenTitle').textContent=s.title;
  $('diffs').innerHTML='';
- levels.forEach(d=>{
-  const card=document.createElement('div');
-  card.className='diff-group';
-  card.dataset.name=d.name;
-  card.style.setProperty('--diff-color',d.color);
-  const title=document.createElement('button');
-  title.className='diff';
-  title.type='button';
-  title.innerHTML=`<strong style="color:${d.color}">${d.name}</strong><small>LEVEL ${d.min}〜${d.max}</small>`;
-  title.addEventListener('click',()=>setLevel(d.min));
-  const choices=document.createElement('div');
-  choices.className='level-choices';
-  for(let lv=d.min;lv<=d.max;lv++){
-   const b=document.createElement('button');
-   b.className='level-choice';
-   b.type='button';
-   b.textContent=lv;
-   b.dataset.level=lv;
-   b.setAttribute('aria-label',`${d.name} レベル ${lv}`);
-   b.addEventListener('click',()=>setLevel(lv));
-   choices.appendChild(b);
-  }
-  card.append(title,choices);
-  $('diffs').appendChild(card);
+ const chartList=(songCharts[s.id]||songCharts[0]);
+ chartList.forEach(([name,lv])=>{
+  const def=levels.find(x=>x.name===name)||levels[0];
+  const b=document.createElement('button');
+  b.type='button';b.className='diff diff-choice';b.dataset.level=String(lv);
+  b.style.setProperty('--diff-color',def.color);
+  b.innerHTML=`<strong style="color:${def.color}">${name}</strong><small>LEVEL ${lv}</small>`;
+  b.addEventListener('click',()=>setLevel(lv,{name,color:def.color,level:lv}));
+  $('diffs').appendChild(b);
  });
- $('levelSlider').oninput=e=>setLevel(e.target.value);
- setLevel(1);
+ selectedChart={name:chartList[0][0],color:(levels.find(x=>x.name===chartList[0][0])||levels[0]).color,level:chartList[0][1]};
+ setLevel(selectedChart.level,selectedChart);
  show('difficulty');
 }
 function laneCount(l){return l<=3?4:l<=6?5:l<=9?6:l<=12?7:8}
@@ -394,9 +447,9 @@ function scheduleOriginalMusic(){
  const beat=60/song.bpm;
  while(musicNextTime<audioCtx.currentTime+.12){
   const step=musicStep%16;
-  const transpose=song.id===1?1:song.id===2?1.25:1;
+  const transpose=[1,1.06,1.25,1.12,.92,1.18][song.id]||1;
   musicNote(originalMelody[step]*transpose,musicNextTime,beat*.42,'triangle',.045);
-  if(step%2===0)musicNote(originalBass[(step/2)%8]*(song.id===2?1.12:1),musicNextTime,beat*.8,'sine',.07);
+  if(step%2===0)musicNote(originalBass[(step/2)%8]*([1,1,1.12,.9,1.08,.82][song.id]||1),musicNextTime,beat*.8,'sine',.07);
   if(step%4===0)musicNote(65.4,musicNextTime,beat*.12,'sine',.035);
   musicNextTime+=beat/2;
   musicStep++;
@@ -418,11 +471,12 @@ function stopOriginalMusic(){
  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
 }
 
-function startGame(){
+async function startGame(){
+ await loadSelectedSongAudio();
  setupAudio();
  notes=generateChart();active=[];score=combo=maxCombo=0;life=100;counts=freshCounts();
  running=true;paused=false;elapsed=0;lastFrame=0;keysDown.clear();pointerLane=null;slideStartLane=null;
- const n=laneCount(level);$('game').style.setProperty('--lanes',n);$('game').classList.toggle('insane-mode',level>=35);
+ const n=laneCount(level);$('game').style.setProperty('--lanes',n);$('game').classList.toggle('insane-mode',level>=35);$('touchKeys').dataset.lanes=String(n);
  $('game').innerHTML='<div id="judge"></div><div id="combo"></div><div class="hitline"></div>';
  $('touchKeys').innerHTML='';
  keys.slice(0,n).forEach((k,i)=>{
@@ -432,7 +486,7 @@ function startGame(){
   b.addEventListener('pointerleave',()=>{keysDown.delete(k);if(pointerLane===i)pointerLane=null;});
   $('touchKeys').appendChild(b);
  });
- $('playInfo').textContent=`${song.title} ・ LV ${level} ・ ${n} LANES`;
+ $('playInfo').textContent=`${song.title} ・ ${selectedChart.name} ${level} ・ ${n} LANES`;
  $('score').textContent='0';$('comboHud').textContent='0';$('life').textContent='100';
  startAt=performance.now();show('play');cancelAnimationFrame(raf);
  const audio=$('previewAudio');
@@ -584,14 +638,20 @@ try{
  keys=Array.isArray(s.keys)&&s.keys.length>=4&&s.keys.length<=8?s.keys:(s.preset==='dfjk'?['d','f','j','k','g','h']:s.preset==='1234'?['1','2','3','4','5','6','7','8']:['a','s','d','f','j','k','l',';']);
  $('customKeys').value=keys.map(k=>k.toUpperCase()).join(' ');
 }catch(e){}
-$('audioFile').addEventListener('change',e=>{
- const f=e.target.files[0];
- if(f){
-  if(customAudioUrl)URL.revokeObjectURL(customAudioUrl);
-  customAudioUrl=URL.createObjectURL(f);
-  $('previewAudio').src=customAudioUrl;$('previewAudio').load();
+$('audioFile').addEventListener('change',async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ let saved=0,unknown=[];
+ $('audioImportStatus').textContent='音源を登録中…';
+ for(const f of files){
+  const id=identifySong(f);
+  if(id===null){unknown.push(f.name);continue;}
+  try{await saveTrackAudio(id,f);audioReady.add(id);saved++;}catch(err){unknown.push(f.name+'（保存失敗）');}
  }
+ await refreshAudioReady();
+ $('audioImportStatus').textContent=`登録完了：${saved}曲。`+(unknown.length?` 未判別：${unknown.join('、')}`:'');
+ if(song&&audioReady.has(song.id))await loadSelectedSongAudio();
+ e.target.value='';
 });
-updateBest();renderSongs();
+updateBest();renderSongs();refreshAudioReady();
 </script>
 </body></html>
