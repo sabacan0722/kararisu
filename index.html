@@ -431,10 +431,10 @@ function generateChart(){
  let seed=((song.id+1)*7919+level*104729)>>>0;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const motif=motifs[song.id%motifs.length];
- const density=level<=3?1:level<=8?1.25:level<=14?1.55:level<=20?1.9:level<=27?2.25:2.65;
+ const density=level<=3?1:level<=8?1.25:level<=14?1.22:level<=20?1.9:level<=27?2.25:2.65;
  let lastLane=-1;
  for(let bar=0;bar<Math.max(32,Math.ceil(((song.duration||120)*1000-1800)/(beat*4)));bar++)for(let step=0;step<8;step++){
-  const chance=step%2===0?.94:.24*density;
+  const chance=step%2===0?.92:(level<=14?.18:.24)*density;
   if(rand()>Math.min(.98,chance))continue;
   const beatPos=bar*4+step*.5;
   let lane=(motif[(bar*2+step+song.id*3)%motif.length]+Math.floor(rand()*Math.max(1,n-3)))%n;
@@ -443,8 +443,8 @@ function generateChart(){
   const r=rand();let type='tap';
   if(level>=2&&r>.80)type='long';
   if(level>=5&&r>.87)type='slide';
-  if(level>=8&&r>.91)type='flick';
-  if(level>=12&&r>.95)type='special';
+  if(level>=8&&r>(level<=14?.96:.91))type='flick';
+  if(level>=12&&r>(level<=14?.985:.95))type='special';
   const t=1800+beatPos*beat,duration=type==='long'?beat*(level>=20?3:2):0;
   const targetLane=type==='slide'?(lane+(rand()<.5?-1:1)+n)%n:lane;
   out.push({t,lane,type,done:false,started:false,duration,targetLane,dir:targetLane>lane?1:-1,el:null});
@@ -591,7 +591,7 @@ function loop(now=performance.now()){
    x.el.style.height=Math.max(5,34*(remaining/x.duration))+'px';
    if(elapsed>=x.t+x.duration){judge('MARVELOUS');x.done=true;x.el.remove();}
    else if(!keysDown.size&&!pointerLane&&elapsed>x.t+80){judge('MISS');x.done=true;x.el.remove();}
-  } else if(!x.done&&!x.started&&elapsed>x.t+190){
+  } else if(!x.done&&!x.started&&elapsed>x.t+260){
    judge('MISS');x.done=true;x.el.remove();
   }
  });
@@ -601,11 +601,11 @@ function loop(now=performance.now()){
 }
 function hit(lane,gesture='tap',fromLane=lane){
  if(!running||paused)return;
- let candidates=active.filter(x=>!x.done&&!x.started&&x.lane===lane&&Math.abs(x.t-elapsed)<=210)
+ let candidates=active.filter(x=>!x.done&&!x.started&&x.lane===lane&&Math.abs(x.t-elapsed)<=270)
   .sort((a,b)=>Math.abs(a.t-elapsed)-Math.abs(b.t-elapsed));
  let x=candidates[0];if(!x)return;
  const diff=Math.abs(x.t-elapsed-Number($('offset').value||0));
- if(diff>190)return;
+ if(diff>260)return;
  if(x.type==='flick'&&gesture!=='flick'){showJudge('FLICK!', '#ff83b6');return;}
  if(x.type==='slide'){
   if(gesture!=='slide'&&fromLane===lane){showJudge('SLIDE!', '#b69aff');return;}
@@ -613,7 +613,7 @@ function hit(lane,gesture='tap',fromLane=lane){
  if(x.type==='long'){
   x.started=true;x.startDiff=diff;keysDown.add(keys[lane]||'touch');showJudge('HOLD!', '#62efc0');return;
  }
- const name=diff<42?'MARVELOUS':diff<82?'PERFECT':diff<125?'GREAT':'GOOD';
+ const name=diff<60?'MARVELOUS':diff<115?'PERFECT':diff<180?'GREAT':'GOOD';
  judge(name);x.done=true;x.el.remove();
 }
 function judge(name){
@@ -664,7 +664,7 @@ $('game').addEventListener('pointermove',e=>{
  if(lane!==slideStartLane){
   const from=slideStartLane;slideStartLane=lane;pointerLane=lane;
   const target=active.find(x=>!x.done&&!x.started&&x.type==='slide'&&x.lane===from&&x.targetLane===lane&&Math.abs(x.t-elapsed)<230);
-  if(target){const diff=Math.abs(target.t-elapsed-Number($('offset').value||0));judge(diff<42?'MARVELOUS':diff<82?'PERFECT':diff<125?'GREAT':'GOOD');target.done=true;target.el.remove();}
+  if(target){const diff=Math.abs(target.t-elapsed-Number($('offset').value||0));judge(diff<60?'MARVELOUS':diff<115?'PERFECT':diff<180?'GREAT':'GOOD');target.done=true;target.el.remove();}
  }
 });
 $('game').addEventListener('pointerup',e=>{
