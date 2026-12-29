@@ -142,7 +142,7 @@ main{padding-bottom:46px}
  <button type="button" data-screen="songs" onclick="show('songs')"><span class="nav-icon">♫</span><span>MUSIC</span></button>
  <button type="button" data-screen="settings" onclick="show('settings')"><span class="nav-icon">⚙</span><span>SETTINGS</span></button>
 </nav>
-<div class="footer">COLORiS - Rhythm Universe -　／　Prototype 1.5</div>
+<div class="footer">COLORiS - Rhythm Universe -　／　Prototype 1.6</div>
 <script>
 const $=id=>document.getElementById(id);
 const songs=[
@@ -183,9 +183,17 @@ function renderSongs(){
   d.setAttribute('aria-label',s.unlocked?`${s.title} を選択`:`${s.title} ロック中`);
   d.innerHTML=`<div><span class="pill">${s.unlocked?'UNLOCKED':'LOCKED'}</span><h3>${s.title}</h3><p class="song-meta">${s.artist} ・ BPM ${s.bpm}</p></div><div class="row between"><span class="muted song-action">${s.unlocked?'SELECT SONG':'条件解放予定'}</span><b aria-hidden="true">➜</b></div>`;
   d.disabled=!s.unlocked;
-  let touchHandled=false;
-  d.addEventListener('pointerup',e=>{if(s.unlocked&&e.pointerType==='touch'){touchHandled=true;chooseSong(s);setTimeout(()=>touchHandled=false,450);}});
-  d.addEventListener('click',()=>{if(s.unlocked&&!touchHandled)chooseSong(s);});
+  // Select immediately on pointer press so mobile browsers do not depend on
+  // synthesizing a delayed click after touch/pointer-up.
+  d.addEventListener('pointerdown',e=>{
+   if(!s.unlocked)return;
+   if(e.button!==undefined&&e.button!==0)return;
+   chooseSong(s);
+  });
+  // Keep keyboard / assistive-technology activation working (detail === 0).
+  d.addEventListener('click',e=>{
+   if(s.unlocked&&e.detail===0)chooseSong(s);
+  });
   if(!s.unlocked)d.style.opacity='.55';
   $('songCards').appendChild(d);
  });
